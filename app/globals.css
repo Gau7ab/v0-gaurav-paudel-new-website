@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Moved theme definitions outside @layer base for Tailwind v4 */
 :root {
@@ -75,6 +76,9 @@
 }
 
 @theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-signature: var(--font-signature), cursive;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -586,4 +590,67 @@
 
 .parallax-image:hover {
   transform: scale(1.05);
+}
+
+/* Marquee ticker animation */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 30s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 18s linear infinite;
+}
+
+/* Striped circular hero backdrop matching editorial template */
+.hero-striped-disc {
+  background: repeating-linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--foreground) 8%, transparent) 0px,
+    color-mix(in srgb, var(--foreground) 8%, transparent) 14px,
+    transparent 14px,
+    transparent 26px
+  );
+}
+
+/* Notched / stepped accordion card edge */
+.notched-card {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 16px) 0,
+    100% 16px,
+    100% 100%,
+    16px 100%,
+    0 calc(100% - 16px)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-spin-slow {
+    animation: none;
+  }
 }

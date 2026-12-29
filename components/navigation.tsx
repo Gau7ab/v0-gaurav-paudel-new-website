@@ -3,45 +3,33 @@
 import type React from "react"
 
 import Link from "next/link"
-import { EnhancedButton } from "@/components/enhanced-button"
-import { Moon, Sun, Menu, X } from "lucide-react"
+import { Moon, Sun, Menu, X, ChevronDown } from "lucide-react"
 import { useTheme } from "next-themes"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { usePathname } from "next/navigation"
+import { usePortfolioData } from "@/hooks/use-portfolio-data"
 
 export function Navigation() {
   const { theme, setTheme } = useTheme()
+  const { settings } = usePortfolioData()
   const [activeSection, setActiveSection] = useState("home")
   const [mounted, setMounted] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
-  const [isVisible, setIsVisible] = useState(true)
-  const [lastScrollY, setLastScrollY] = useState(0)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [scrolledPast, setScrolledPast] = useState(false)
+  const [isMoreOpen, setIsMoreOpen] = useState(false)
+  const moreRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
 
-  // Handle scroll and update active section
   useEffect(() => {
     setMounted(true)
 
     const handleScroll = () => {
       const currentScrollY = window.scrollY
+      setIsScrolled(currentScrollY > 16)
 
-      // Show/hide navbar based on scroll direction
-      if (currentScrollY > lastScrollY && currentScrollY > 100) {
-        setIsVisible(false) // Hide when scrolling down
-      } else {
-        setIsVisible(true) // Show when scrolling up
-      }
-
-      // Add background when scrolled
-      setIsScrolled(currentScrollY > 10)
-      setLastScrollY(currentScrollY)
-
-      // Update active section only on home page
       if (pathname === "/") {
-        const sections = ["home", "resume", "portfolio", "contact"]
-        const scrollPosition = currentScrollY + 100
+        const sections = ["home", "experience", "about", "projects", "portfolio", "resume", "contact"]
+        const scrollPosition = currentScrollY + 140
 
         for (const section of sections) {
           const element = document.getElementById(section)
@@ -56,74 +44,81 @@ export function Navigation() {
       }
     }
 
-    window.addEventListener("scroll", handleScroll, { passive: true })
-    return () => window.removeEventListener("scroll", handleScroll)
-  }, [lastScrollY, pathname])
+    const handleClickOutside = (e: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
+        setIsMoreOpen(false)
+      }
+    }
 
-  // Handle keyboard navigation
+    window.addEventListener("scroll", handleScroll, { passive: true })
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => {
+      window.removeEventListener("scroll", handleScroll)
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [pathname])
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isMobileMenuOpen) {
+      if (e.key === "Escape") {
         setIsMobileMenuOpen(false)
+        setIsMoreOpen(false)
       }
     }
 
     document.addEventListener("keydown", handleKeyDown)
     return () => document.removeEventListener("keydown", handleKeyDown)
-  }, [isMobileMenuOpen])
+  }, [])
 
-  const links = [
-    { href: "/", label: "Home", id: "home" },
-    { href: "/#resume", label: "Resume", id: "resume" },
-    { href: "/#portfolio", label: "Portfolio", id: "portfolio" },
-    { href: "/blog", label: "Blog", id: "blog" },
-    { href: "/travel", label: "Travel", id: "travel" },
-    { href: "/personality-test", label: "Personality Test", id: "personality-test" },
-    { href: "/tools", label: "Tools", id: "tools" },
-    { href: "/games", label: "Games", id: "games" },
-    { href: "/#contact", label: "Contact", id: "contact" },
-  ]
+  // Hide public navigation on /admin and /login screens
+  if (pathname?.startsWith("/admin") || pathname === "/login") {
+    return null
+  }
+
+  const navConfig = settings.navbar
+  const primaryLinks = navConfig.links.filter((l) => l.group === "primary")
+  const moreLinks = navConfig.links.filter((l) => l.group === "more")
+  const allMobileLinks = [...primaryLinks, ...moreLinks]
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    setIsMobileMenuOpen(false) // Close mobile menu on click
+    setIsMobileMenuOpen(false)
+    setIsMoreOpen(false)
 
-    // Handle different types of links
-    if (href === "/") {
-      // Direct home link
+    if (href === "/" && pathname === "/") {
+      e.preventDefault()
+      window.scrollTo({ top: 0, behavior: "smooth" })
+      setActiveSection("home")
       return
-    } else if (href.startsWith("/#")) {
-      // Hash links - navigate to home first if not already there
-      if (pathname !== "/") {
-        // Let the browser handle navigation to home page with hash
-        return
-      } else {
-        // Already on home page, scroll to section
-        e.preventDefault()
-        const targetId = href.replace("/#", "")
-        const element = document.getElementById(targetId)
-        if (element) {
-          window.scrollTo({
-            top: element.offsetTop - 80,
-            behavior: "smooth",
-          })
-        }
+    }
+
+    if (href.startsWith("/#") && pathname === "/") {
+      e.preventDefault()
+      const targetId = href.replace("/#", "")
+      const element = document.getElementById(targetId)
+      if (element) {
+        window.scrollTo({
+          top: element.offsetTop - 92,
+          behavior: "smooth",
+        })
       }
-    } else if (href.startsWith("/")) {
-      // Other routes like /personality-test, /tools, /games
-      return
     }
   }
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen)
+  const isLinkActive = (link: { href: string; id: string }) => {
+    if (pathname === "/") {
+      return activeSection === link.id
+    }
+    return pathname === link.href || (link.href !== "/" && pathname?.startsWith(`${link.href}/`))
   }
+
+  const isMoreActive = moreLinks.some((link) => isLinkActive(link))
 
   const toggleTheme = () => {
     setTheme(theme === "dark" ? "light" : "dark")
   }
 
   if (!mounted) {
-    return null
+    return <div className="h-20" />
   }
 
   return (
@@ -133,167 +128,196 @@ export function Navigation() {
         data-navigation
         role="navigation"
         aria-label="Main navigation"
-        className={`fixed top-8 left-0 right-0 z-50 flex justify-center transition-all duration-300 ${
-          isVisible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
-        }`}
+        className="fixed top-4 left-0 right-0 z-50 transition-all duration-300"
       >
-        <div
-          className={`
-          flex items-center gap-4 px-8 py-3 rounded-full
-          bg-background/40 backdrop-blur-xl border border-primary/20
-          shadow-lg transition-all duration-300
-          ${isScrolled ? "lg:gap-2" : "gap-4"}
-          hidden md:flex
-        `}
-        >
-          {/* Logo - hidden on scroll on desktop */}
-          <Link
-            href="/"
+        <div className="container mx-auto max-w-5xl px-4">
+          <div
             className={`
-              font-bold focus-visible:outline-none focus-visible:ring-2 
-              focus-visible:ring-ring focus-visible:ring-offset-2 rounded-md px-3 py-1
-              transition-all duration-300 whitespace-nowrap
-              ${isScrolled ? "hidden lg:inline" : "inline"}
+              rounded-full px-2.5 py-2
+              bg-card/90 dark:bg-[#07111d]/90 backdrop-blur-md
+              border border-border dark:border-white/12
+              flex items-center justify-between gap-4 transition-all duration-300
+              ${isScrolled ? "shadow-lg dark:shadow-black/40" : "shadow-sm"}
             `}
-            aria-label="Go to homepage"
           >
-            Gaurav
-          </Link>
+            {/* Left: Dynamic Logo (Monogram or Custom Uploaded Image) + Brand Name */}
+            <Link
+              href="/"
+              onClick={(e) => handleClick(e, "/")}
+              className="flex items-center gap-2.5 pl-1 pr-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              aria-label="Go to homepage"
+            >
+              {navConfig.logoType === "image" && navConfig.logoImageUrl ? (
+                <img
+                  src={navConfig.logoImageUrl}
+                  alt={navConfig.brandName || "Logo"}
+                  className="h-8 w-8 rounded-full object-cover border border-border"
+                />
+              ) : (
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground font-display text-sm font-bold">
+                  {navConfig.logoText || "G"}
+                </span>
+              )}
+              <span className="font-display text-sm sm:text-base font-semibold tracking-tight text-foreground">
+                {navConfig.brandName}
+                <span className="text-primary">{navConfig.brandAccent}</span>
+              </span>
+            </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1">
-            {links.map((link) => {
-              const isActive =
-                (pathname === "/" && activeSection === link.id) ||
-                (pathname === "/personality-test" && link.id === "personality-test") ||
-                (pathname === "/tools" && link.id === "tools") ||
-                (pathname === "/games" && link.id === "games") ||
-                (pathname !== "/" &&
-                  pathname !== "/personality-test" &&
-                  pathname !== "/tools" &&
-                  pathname !== "/games" &&
-                  link.href === pathname)
+            {/* Center: Dynamic Nav Links */}
+            <div className="hidden lg:flex items-center gap-1">
+              {primaryLinks.map((link) => {
+                const active = isLinkActive(link)
+                return (
+                  <Link
+                    key={link.id}
+                    href={link.href}
+                    onClick={(e) => handleClick(e, link.href)}
+                    className={`
+                      px-3.5 py-1.5 text-sm transition-colors rounded-full
+                      ${
+                        active
+                          ? "text-primary font-semibold bg-primary/10"
+                          : "text-muted-foreground hover:text-foreground"
+                      }
+                    `}
+                    aria-current={active ? "page" : undefined}
+                  >
+                    {link.label}
+                  </Link>
+                )
+              })}
 
+              {moreLinks.length > 0 && (
+                <div ref={moreRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setIsMoreOpen((prev) => !prev)}
+                    className={`
+                      inline-flex items-center gap-1 px-3 py-1.5 text-sm transition-colors rounded-full cursor-pointer
+                      ${
+                        isMoreActive || isMoreOpen
+                          ? "text-primary font-semibold bg-primary/10"
+                          : "text-muted-foreground hover:text-foreground"
+                      }
+                    `}
+                    aria-expanded={isMoreOpen}
+                    aria-haspopup="menu"
+                  >
+                    More
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                        isMoreOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {isMoreOpen && (
+                    <div
+                      role="menu"
+                      className="absolute right-0 mt-3 w-44 rounded-2xl bg-card dark:bg-[#07111d] border border-border dark:border-white/12 shadow-xl p-1.5"
+                    >
+                      {moreLinks.map((link) => {
+                        const active = isLinkActive(link)
+                        return (
+                          <Link
+                            key={link.id}
+                            href={link.href}
+                            role="menuitem"
+                            onClick={(e) => handleClick(e, link.href)}
+                            className={`
+                              block px-3.5 py-2 rounded-xl text-sm transition-colors
+                              ${
+                                active
+                                  ? "bg-primary/15 text-primary font-medium"
+                                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                              }
+                            `}
+                          >
+                            {link.label}
+                          </Link>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Right: Theme Toggle Circle + Dynamic CTA Pill */}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                data-theme-toggle
+                onClick={toggleTheme}
+                aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+                className="relative flex h-8 w-8 items-center justify-center rounded-full border border-border bg-muted/60 dark:bg-white/5 text-foreground hover:border-primary/60 hover:text-primary transition-colors cursor-pointer"
+              >
+                <Sun className="h-3.5 w-3.5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                <Moon className="absolute h-3.5 w-3.5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+              </button>
+
+              {navConfig.ctaLabel && (
+                <Link
+                  href={navConfig.ctaHref || "/#contact"}
+                  onClick={(e) => handleClick(e, navConfig.ctaHref || "/#contact")}
+                  className="hidden sm:inline-flex items-center justify-center rounded-full bg-foreground text-background hover:bg-primary hover:text-primary-foreground px-4 py-1.5 text-sm font-medium transition-colors"
+                >
+                  {navConfig.ctaLabel}
+                </Link>
+              )}
+
+              <button
+                type="button"
+                data-hamburger
+                onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+                aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={isMobileMenuOpen}
+                aria-controls="mobile-menu"
+                className="lg:hidden flex h-8 w-8 items-center justify-center rounded-full border border-border bg-muted/60 dark:bg-white/5 text-foreground hover:text-primary transition-colors"
+              >
+                {isMobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Mobile Dropdown */}
+      {isMobileMenuOpen && (
+        <div
+          id="mobile-menu"
+          role="menu"
+          aria-orientation="vertical"
+          className="fixed top-20 left-4 right-4 lg:hidden z-40 rounded-2xl bg-card dark:bg-[#07111d] border border-border dark:border-white/12 shadow-xl p-3"
+        >
+          <div className="grid grid-cols-2 gap-1">
+            {allMobileLinks.map((link) => {
+              const active = isLinkActive(link)
               return (
                 <Link
-                  key={link.href}
+                  key={link.id}
                   href={link.href}
+                  role="menuitem"
                   onClick={(e) => handleClick(e, link.href)}
                   className={`
-                    text-sm font-medium transition-all rounded-full px-3 py-1.5
-                    focus-visible:outline-none focus-visible:ring-2 
-                    focus-visible:ring-ring focus-visible:ring-offset-2
+                    px-3 py-2 rounded-xl text-sm transition-colors
                     ${
-                      isActive
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:text-primary hover:bg-primary/10"
+                      active
+                        ? "bg-primary text-primary-foreground font-medium"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
                     }
                   `}
-                  aria-current={isActive ? "page" : undefined}
                 >
                   {link.label}
                 </Link>
               )
             })}
           </div>
-
-          {/* Theme Toggle */}
-          <EnhancedButton
-            data-theme-toggle
-            variant="ghost"
-            size="icon"
-            className="rounded-full h-8 w-8 ml-2"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-          >
-            <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-            <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-          </EnhancedButton>
-        </div>
-
-        <div className="md:hidden flex items-center gap-2">
-          <EnhancedButton
-            data-theme-toggle
-            variant="ghost"
-            size="icon"
-            className="rounded-full h-8 w-8"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-          >
-            <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-            <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-          </EnhancedButton>
-
-          <EnhancedButton
-            data-hamburger
-            variant="ghost"
-            size="icon"
-            className="rounded-full h-8 w-8"
-            onClick={toggleMobileMenu}
-            aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isMobileMenuOpen}
-            aria-controls="mobile-menu"
-          >
-            {isMobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </EnhancedButton>
-        </div>
-      </nav>
-
-      {/* Mobile Navigation Menu */}
-      {isMobileMenuOpen && (
-        <div
-          id="mobile-menu"
-          className={`
-            fixed top-20 left-4 right-4 md:hidden z-40
-            bg-background/40 backdrop-blur-xl border border-primary/20
-            rounded-2xl shadow-lg
-          `}
-          role="menu"
-          aria-orientation="vertical"
-        >
-          <div className="p-4">
-            <div className="flex flex-col space-y-2">
-              {links.map((link) => {
-                const isActive =
-                  (pathname === "/" && activeSection === link.id) ||
-                  (pathname === "/personality-test" && link.id === "personality-test") ||
-                  (pathname === "/tools" && link.id === "tools") ||
-                  (pathname === "/games" && link.id === "games") ||
-                  (pathname !== "/" &&
-                    pathname !== "/personality-test" &&
-                    pathname !== "/tools" &&
-                    pathname !== "/games" &&
-                    link.href === pathname)
-
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={(e) => handleClick(e, link.href)}
-                    className={`
-                      text-sm font-medium transition-all py-2 px-4 rounded-lg
-                      focus-visible:outline-none focus-visible:ring-2 
-                      focus-visible:ring-ring focus-visible:ring-offset-2
-                      ${
-                        isActive
-                          ? "bg-primary text-primary-foreground"
-                          : "text-muted-foreground hover:text-primary hover:bg-primary/10"
-                      }
-                    `}
-                    role="menuitem"
-                    aria-current={isActive ? "page" : undefined}
-                  >
-                    {link.label}
-                  </Link>
-                )
-              })}
-            </div>
-          </div>
         </div>
       )}
 
-      {/* Spacer to prevent content from hiding behind fixed navbar */}
-      <div className="h-16" />
+      <div className="h-20" />
     </>
   )
 }

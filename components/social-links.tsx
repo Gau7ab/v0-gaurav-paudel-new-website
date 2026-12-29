@@ -2,8 +2,16 @@
 
 import { Facebook, Instagram, Linkedin } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { usePathname } from "next/navigation"
 
 export function SocialLinks() {
+  const pathname = usePathname()
+
+  // Homepage already showcases social links directly in the hero & footer; skip on admin & login
+  if (pathname === "/" || pathname === "/login" || pathname?.startsWith("/admin")) {
+    return null
+  }
+
   const socialLinks = [
     {
       icon: Facebook,

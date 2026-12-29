@@ -2,259 +2,240 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { AdminShell } from "@/components/admin/admin-shell"
 import { Button } from "@/components/ui/button"
-
-interface Post {
-  id: string
-  type: "blog" | "travel"
-  title: string
-  slug: string
-  is_published: boolean
-  is_pinned: boolean
-  created_at: string
-}
-
-const tabs = [
-  { id: "all", label: "All Posts", filter: null },
-  { id: "blog", label: "✍️ Blog", filter: "blog" },
-  { id: "travel", label: "🏔 Travel", filter: "travel" },
-]
+import { Input } from "@/components/ui/input"
+import {
+  PenLine,
+  Mountain,
+  Search,
+  Pin,
+  ExternalLink,
+  Pencil,
+  Trash2,
+} from "lucide-react"
+import type { BlogPost } from "@/lib/cms-defaults"
 
 export default function AdminPostsPage() {
-  const [posts, setPosts] = useState<Post[]>([])
+  const [posts, setPosts] = useState<BlogPost[]>([])
   const [loading, setLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState("all")
-  const [stats, setStats] = useState({ total: 0, published: 0, blogs: 0, travels: 0 })
+  const [filterType, setFilterType] = useState<"all" | "blog" | "travel">("all")
+  const [search, setSearch] = useState("")
+
+  const fetchPosts = async () => {
+    setLoading(true)
+    try {
+      const res = await fetch("/api/posts?admin=true", { cache: "no-store" })
+      if (res.ok) {
+        const data = await res.json()
+        if (Array.isArray(data)) setPosts(data)
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
 
   useEffect(() => {
     fetchPosts()
   }, [])
 
-  const fetchPosts = async () => {
-    try {
-      const res = await fetch("/api/posts?admin=true", {
-        headers: { "x-admin-auth": "true" },
-      })
-      const data = await res.json()
-      setPosts(data)
-      setStats({
-        total: data.length,
-        published: data.filter((p: Post) => p.is_published).length,
-        blogs: data.filter((p: Post) => p.type === "blog").length,
-        travels: data.filter((p: Post) => p.type === "travel").length,
-      })
-      setLoading(false)
-    } catch (error) {
-      console.error("Failed to fetch posts:", error)
-      setLoading(false)
+  const handleTogglePublish = async (post: BlogPost) => {
+    const res = await fetch(`/api/posts/${post.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ is_published: !post.is_published }),
+    })
+    if (res.ok) {
+      const updated = await res.json()
+      setPosts((prev) => prev.map((p) => (p.id === post.id ? updated : p)))
     }
   }
 
-  const filteredPosts = activeTab === "all" ? posts : posts.filter((p) => p.type === tabs.find((t) => t.id === activeTab)?.filter)
+  const handleTogglePin = async (post: BlogPost) => {
+    const res = await fetch(`/api/posts/${post.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ is_pinned: !post.is_pinned }),
+    })
+    if (res.ok) {
+      const updated = await res.json()
+      setPosts((prev) => prev.map((p) => (p.id === post.id ? updated : p)))
+    }
+  }
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this post?")) return
-    try {
-      await fetch(`/api/posts/${id}`, {
-        method: "DELETE",
-        headers: { "x-admin-auth": "true" },
-      })
-      setPosts(posts.filter((p) => p.id !== id))
-    } catch (error) {
-      console.error("Delete failed:", error)
+    if (!confirm("Delete this story permanently?")) return
+    const res = await fetch(`/api/posts/${id}`, { method: "DELETE" })
+    if (res.ok) {
+      setPosts((prev) => prev.filter((p) => p.id !== id))
     }
   }
 
-  const handleTogglePublish = async (id: string, current: boolean) => {
-    try {
-      const res = await fetch(`/api/posts/${id}`, {
-        method: "PATCH",
-        headers: { "x-admin-auth": "true", "Content-Type": "application/json" },
-        body: JSON.stringify({ is_published: !current }),
-      })
-      const updated = await res.json()
-      setPosts(posts.map((p) => (p.id === id ? { ...p, is_published: updated.is_published } : p)))
-    } catch (error) {
-      console.error("Toggle failed:", error)
-    }
-  }
-
-  const handleTogglePin = async (id: string, current: boolean) => {
-    try {
-      const res = await fetch(`/api/posts/${id}`, {
-        method: "PATCH",
-        headers: { "x-admin-auth": "true", "Content-Type": "application/json" },
-        body: JSON.stringify({ is_pinned: !current }),
-      })
-      const updated = await res.json()
-      setPosts(posts.map((p) => (p.id === id ? { ...p, is_pinned: updated.is_pinned } : p)))
-    } catch (error) {
-      console.error("Pin toggle failed:", error)
-    }
-  }
+  const filtered = posts.filter((p) => {
+    const typeOk = filterType === "all" || p.type === filterType
+    const q = search.toLowerCase()
+    const searchOk =
+      !q ||
+      p.title.toLowerCase().includes(q) ||
+      (p.slug || "").toLowerCase().includes(q) ||
+      (p.category || "").toLowerCase().includes(q)
+    return typeOk && searchOk
+  })
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <div className="max-w-7xl mx-auto p-6">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold">Admin Panel</h1>
-            <span className="px-3 py-1 bg-primary text-black text-sm font-semibold rounded-full">omgaurav.com.np</span>
-          </div>
-          <div className="flex gap-3">
-            <Link href="/admin/posts/new?type=blog">
-              <Button variant="outline" className="text-foreground border-white/10 hover:bg-white/5">
-                + New Blog Post
-              </Button>
-            </Link>
-            <Link href="/admin/posts/new?type=travel">
-              <Button className="bg-primary hover:bg-primary/90 text-black font-semibold">+ New Travel Story</Button>
-            </Link>
-          </div>
+    <AdminShell
+      title="Blogs & Travel Stories"
+      subtitle="Write, draft, pin, and publish articles directly to your website"
+      actions={
+        <div className="flex items-center gap-2">
+          <Link href="/admin/posts/new?type=blog">
+            <Button variant="outline" size="sm" className="rounded-full gap-1.5">
+              <PenLine className="h-3.5 w-3.5" /> New Blog
+            </Button>
+          </Link>
+          <Link href="/admin/posts/new?type=travel">
+            <Button
+              size="sm"
+              className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 gap-1.5"
+            >
+              <Mountain className="h-3.5 w-3.5" /> New Travel Story
+            </Button>
+          </Link>
         </div>
-
-        {/* Stats */}
-        <div className="grid grid-cols-4 gap-4 mb-8">
-          <div className="bg-white/5 border border-white/10 rounded-lg p-4">
-            <div className="text-3xl font-bold text-primary mb-1">{stats.total}</div>
-            <div className="text-sm text-foreground/60">Total Posts</div>
-          </div>
-          <div className="bg-white/5 border border-white/10 rounded-lg p-4">
-            <div className="text-3xl font-bold text-primary mb-1">{stats.published}</div>
-            <div className="text-sm text-foreground/60">Published</div>
-          </div>
-          <div className="bg-white/5 border border-white/10 rounded-lg p-4">
-            <div className="text-3xl font-bold text-primary mb-1">{stats.blogs}</div>
-            <div className="text-sm text-foreground/60">Blog Posts</div>
-          </div>
-          <div className="bg-white/5 border border-white/10 rounded-lg p-4">
-            <div className="text-3xl font-bold text-primary mb-1">{stats.travels}</div>
-            <div className="text-sm text-foreground/60">Travel Stories</div>
-          </div>
-        </div>
-
-        {/* Filter Tabs */}
-        <div className="flex gap-2 mb-6">
-          {tabs.map((tab) => (
+      }
+    >
+      {/* Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div className="flex items-center gap-2">
+          {(["all", "blog", "travel"] as const).map((tab) => (
             <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                activeTab === tab.id
-                  ? "bg-primary text-black"
-                  : "bg-white/5 text-foreground border border-white/10 hover:border-white/20"
+              key={tab}
+              type="button"
+              onClick={() => setFilterType(tab)}
+              className={`rounded-full px-4 py-1.5 text-xs font-medium capitalize transition-colors cursor-pointer ${
+                filterType === tab
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-card border border-border text-muted-foreground hover:text-foreground"
               }`}
             >
-              {tab.label}
+              {tab === "all" ? `All (${posts.length})` : tab}
             </button>
           ))}
         </div>
 
-        {/* Posts Table */}
-        {loading ? (
-          <div className="text-center py-12">
-            <div className="inline-block w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-          </div>
-        ) : (
-          <div className="bg-white/5 border border-white/10 rounded-lg overflow-hidden">
-            <table className="w-full">
-              <thead className="bg-white/5 border-b border-white/10">
-                <tr>
-                  <th className="px-6 py-4 text-left text-sm font-semibold">Title</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold">Type</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold">Status</th>
-                  <th className="px-6 py-4 text-center text-sm font-semibold">Pin</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold">Date</th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredPosts.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-foreground/60">
-                      No posts found
-                    </td>
-                  </tr>
-                ) : (
-                  filteredPosts.map((post) => (
-                    <tr key={post.id} className="border-b border-white/10 hover:bg-white/5 transition-colors">
-                      <td className="px-6 py-4">
-                        <div className="font-medium">{post.title}</div>
-                        <div className="text-xs text-foreground/50">{post.slug}</div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span
-                          className={`px-2 py-1 rounded text-xs font-medium ${
-                            post.type === "blog"
-                              ? "bg-purple-500/20 text-purple-400"
-                              : "bg-blue-500/20 text-blue-400"
-                          }`}
-                        >
-                          {post.type === "blog" ? "Blog" : "Travel"}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <button
-                          onClick={() => handleTogglePublish(post.id, post.is_published)}
-                          className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
-                            post.is_published
-                              ? "bg-primary/20 text-primary hover:bg-primary/30"
-                              : "bg-yellow-500/20 text-yellow-400 hover:bg-yellow-500/30"
-                          }`}
-                        >
-                          {post.is_published ? "✓ Published" : "○ Draft"}
-                        </button>
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        <button
-                          onClick={() => handleTogglePin(post.id, post.is_pinned)}
-                          className={`text-lg transition-opacity ${post.is_pinned ? "opacity-100" : "opacity-20 hover:opacity-50"}`}
-                        >
-                          📌
-                        </button>
-                      </td>
-                      <td className="px-6 py-4 text-sm text-foreground/60">
-                        {new Date(post.created_at).toLocaleDateString("en-US", {
+        <div className="relative w-full sm:w-64">
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search stories..."
+            className="pl-9 h-9 rounded-full bg-card border-border text-sm"
+          />
+        </div>
+      </div>
+
+      {/* Posts List */}
+      {loading ? (
+        <div className="py-16 text-center text-sm text-muted-foreground">Loading stories...</div>
+      ) : filtered.length === 0 ? (
+        <div className="py-16 text-center rounded-2xl border border-dashed border-border bg-card/40 space-y-3">
+          <p className="text-sm text-muted-foreground">No stories found yet.</p>
+          <Link href="/admin/posts/new?type=blog">
+            <Button variant="outline" size="sm" className="rounded-full gap-1.5">
+              <PenLine className="h-3.5 w-3.5" /> Write your first story
+            </Button>
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((post) => {
+            const liveUrl = post.type === "travel" ? `/travel/${post.slug}` : `/blog/${post.slug}`
+            return (
+              <div
+                key={post.id}
+                className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4 hover:border-primary/40 transition-colors"
+              >
+                <div className="flex items-center gap-4 min-w-0">
+                  {post.cover_image && (
+                    <img
+                      src={post.cover_image}
+                      alt={post.title}
+                      className="h-14 w-20 rounded-xl object-cover border border-border shrink-0"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium capitalize text-foreground">
+                        {post.type}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleTogglePublish(post)}
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium cursor-pointer ${
+                          post.is_published
+                            ? "bg-primary/15 text-primary"
+                            : "bg-muted text-muted-foreground"
+                        }`}
+                      >
+                        {post.is_published ? "Published" : "Draft"}
+                      </button>
+                      <span className="text-[11px] text-muted-foreground">
+                        {new Date(post.updated_at || post.created_at).toLocaleDateString("en-US", {
                           month: "short",
                           day: "numeric",
                           year: "numeric",
                         })}
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex gap-2 justify-end">
-                          {post.is_published && (
-                            <a
-                              href={`/${post.type === "blog" ? "blog" : "travels"}/${post.slug}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs px-2 py-1 bg-white/10 hover:bg-white/20 rounded transition-colors"
-                            >
-                              View
-                            </a>
-                          )}
-                          <Link
-                            href={`/admin/posts/${post.id}/edit`}
-                            className="text-xs px-2 py-1 bg-white/10 hover:bg-white/20 rounded transition-colors"
-                          >
-                            Edit
-                          </Link>
-                          <button
-                            onClick={() => handleDelete(post.id)}
-                            className="text-xs px-2 py-1 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded transition-colors"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-    </div>
+                      </span>
+                    </div>
+                    <h3 className="font-display font-semibold text-foreground truncate">
+                      {post.title}
+                    </h3>
+                    <p className="text-xs text-muted-foreground truncate">/{post.slug}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleTogglePin(post)}
+                    title={post.is_pinned ? "Unpin from homepage" : "Pin to homepage"}
+                    className={`h-8 w-8 ${post.is_pinned ? "text-primary" : "text-muted-foreground"}`}
+                  >
+                    <Pin className="h-4 w-4" />
+                  </Button>
+
+                  {post.is_published && (
+                    <a href={liveUrl} target="_blank" rel="noopener noreferrer">
+                      <Button variant="ghost" size="icon" className="h-8 w-8" title="View live">
+                        <ExternalLink className="h-4 w-4" />
+                      </Button>
+                    </a>
+                  )}
+
+                  <Link href={`/admin/posts/${post.id}/edit`}>
+                    <Button variant="outline" size="sm" className="rounded-full gap-1.5 h-8 text-xs">
+                      <Pencil className="h-3.5 w-3.5" /> Edit
+                    </Button>
+                  </Link>
+
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleDelete(post.id)}
+                    className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                    title="Delete story"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </AdminShell>
   )
 }
