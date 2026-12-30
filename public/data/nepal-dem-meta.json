@@ -1,0 +1,28 @@
+{
+  "annapurna": {
+    "name": "Annapurna Massif, Nepal",
+    "minLat": 28.34,
+    "maxLat": 28.74,
+    "minLng": 83.62,
+    "maxLng": 84.04,
+    "minMeters": 306.0,
+    "maxMeters": 7904.3,
+    "gridSize": 192,
+    "demUrl": "/data/nepal-annapurna.dem.bin",
+    "satelliteUrl": "/data/nepal-annapurna-sat.jpg",
+    "source": "AWS Open Elevation Tiles (SRTM/Copernicus DEM) + Esri World Imagery"
+  },
+  "langtang": {
+    "name": "Langtang & Gosainkunda, Nepal",
+    "minLat": 27.98,
+    "maxLat": 28.26,
+    "minLng": 85.26,
+    "maxLng": 85.56,
+    "minMeters": 897.5,
+    "maxMeters": 7178.7,
+    "gridSize": 160,
+    "demUrl": "/data/nepal-langtang.dem.bin",
+    "satelliteUrl": "/data/nepal-langtang-sat.jpg",
+    "source": "AWS Open Elevation Tiles (SRTM/Copernicus DEM) + Esri World Imagery"
+  }
+}

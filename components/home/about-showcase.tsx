@@ -53,7 +53,7 @@ export function AboutShowcase({
   return (
     <section
       id="about"
-      className="relative overflow-hidden bg-[#0a1626] dark:bg-[#060f1a] text-white border-y border-primary/70 py-20 md:py-24"
+      className="relative overflow-hidden bg-[#0a1626]/92 dark:bg-[#060f1a]/92 backdrop-blur-md text-white border-y border-primary/70 py-20 md:py-24"
     >
       <div className="container relative z-10 mx-auto max-w-5xl px-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-12">

@@ -81,14 +81,19 @@ export function HeroSection({
         ]
 
   return (
-    <section id="home" className="relative overflow-hidden bg-background pt-6 sm:pt-10 pb-0">
+    <section id="home" className="relative overflow-hidden bg-transparent pt-6 sm:pt-10 pb-0">
+      {/* Subtle top-only atmospheric gradient so headline & subtitle stay crisp in both themes */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-background via-background/80 to-transparent"
+      />
       <div className="container relative z-10 mx-auto max-w-5xl px-4">
         {/* Top Row: Headline centered cleanly; Stamp Seal pinned to exact max-w-5xl right rail */}
         <div className="relative mb-4 sm:mb-6">
           <div className="text-center">
             {badgeText && (
               <div className="flex justify-center mb-4">
-                <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-medium text-muted-foreground">
+                <span className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/80 backdrop-blur-md px-4 py-1.5 text-xs font-medium text-muted-foreground">
                   <span className="h-2 w-2 rounded-full bg-primary" />
                   {badgeText}
                 </span>
@@ -99,7 +104,7 @@ export function HeroSection({
               {greeting} <span className="text-primary">{name}</span>
             </h1>
 
-            <p className="mt-2.5 text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
+            <p className="mt-2.5 text-sm sm:text-base text-foreground/85 font-medium max-w-2xl mx-auto">
               {subtitle}
               {locationTag ? <span className="text-foreground/70"> · {locationTag}</span> : null}
             </p>
@@ -113,62 +118,59 @@ export function HeroSection({
         {/* 3-Column Editorial Stage */}
         <div className="grid grid-cols-1 lg:grid-cols-12 items-end gap-8 lg:gap-4">
           {/* LEFT RAIL */}
-          <div className="lg:col-span-3 flex flex-col sm:flex-row lg:flex-col justify-between lg:justify-end gap-7 pb-6 lg:pb-12 order-2 lg:order-1">
-            {socialLinks.length > 0 && (
-              <div>
-                <p className="text-xs font-medium text-muted-foreground mb-2.5">Follow me</p>
-                <div className="flex flex-wrap items-center gap-2">
-                  {socialLinks.map((item) => {
-                    const Icon = iconByPlatform[item.platform] || Globe
-                    return (
-                      <a
-                        key={item.id}
-                        href={item.href}
-                        target={item.href.startsWith("http") ? "_blank" : undefined}
-                        rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                        aria-label={item.label}
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0a1626] dark:bg-card border border-border text-white dark:text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
-                      >
-                        <Icon className="h-3.5 w-3.5" />
-                      </a>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
-
-            <div>
-              <div className="flex items-center -space-x-2 mb-2">
-                {previewTreks.map((trek, idx) => (
-                  <div
-                    key={idx}
-                    className="relative h-9 w-9 rounded-full overflow-hidden ring-2 ring-background bg-muted"
-                    title={trek.name}
-                  >
-                    <Image
-                      src={trek.image || "/images/abc4.jpeg"}
-                      alt={trek.name}
-                      fill
-                      className="object-cover"
-                    />
+          <div className="lg:col-span-3 flex flex-col sm:flex-row lg:flex-col justify-between lg:justify-end gap-5 pb-6 lg:pb-12 order-2 lg:order-1">
+            <div className="rounded-2xl bg-card/88 dark:bg-background/72 backdrop-blur-md p-3.5 border border-border/60 space-y-5 shadow-sm">
+              {socialLinks.length > 0 && (
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground mb-2.5">Follow me</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {socialLinks.map((item) => {
+                      const Icon = iconByPlatform[item.platform] || Globe
+                      return (
+                        <a
+                          key={item.id}
+                          href={item.href}
+                          target={item.href.startsWith("http") ? "_blank" : undefined}
+                          rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                          aria-label={item.label}
+                          className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0a1626] dark:bg-card border border-border text-white dark:text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                        </a>
+                      )
+                    })}
                   </div>
-                ))}
+                </div>
+              )}
+
+              <div>
+                <div className="flex items-center -space-x-2 mb-2">
+                  {previewTreks.map((trek, idx) => (
+                    <div
+                      key={idx}
+                      className="relative h-9 w-9 rounded-full overflow-hidden ring-2 ring-background bg-muted"
+                      title={trek.name}
+                    >
+                      <Image
+                        src={trek.image || "/images/abc4.jpeg"}
+                        alt={trek.name}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                  ))}
+                </div>
+                <p className="text-sm font-semibold leading-snug">
+                  <span className="text-primary">{treks.length || 7} Himalayan Treks</span>{" "}
+                  <span className="text-foreground font-normal">· {trekPeakLabel}</span>
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">{trekSubtext}</p>
               </div>
-              <p className="text-sm font-semibold leading-snug">
-                <span className="text-primary">{treks.length || 7} Himalayan Treks</span>{" "}
-                <span className="text-foreground font-normal">· {trekPeakLabel}</span>
-              </p>
-              <p className="text-xs text-muted-foreground mt-0.5">{trekSubtext}</p>
             </div>
           </div>
 
-          {/* CENTER: Studio Cutout Portrait */}
+          {/* CENTER: Studio Cutout Portrait cleanly over 3D Himalayan Horizon */}
           <div className="lg:col-span-6 relative flex flex-col items-center justify-end order-1 lg:order-2">
-            <div
-              aria-hidden="true"
-              className="hero-striped-disc absolute bottom-8 left-1/2 -translate-x-1/2 h-64 w-64 sm:h-80 sm:w-80 rounded-full"
-            />
-
             <div className="relative z-10 w-[300px] sm:w-[370px] md:w-[400px] aspect-[3/4] max-h-[465px] select-none">
               <img
                 src={heroImage || "/images/gaurav-portrait.png"}
@@ -199,14 +201,14 @@ export function HeroSection({
 
           {/* RIGHT RAIL */}
           <div className="lg:col-span-3 flex flex-col justify-end gap-7 pb-8 lg:pb-12 order-3">
-            <div className="text-left lg:text-right">
+            <div className="text-left lg:text-right rounded-2xl bg-card/88 dark:bg-background/72 backdrop-blur-md p-3.5 lg:p-4 border border-border/60 shadow-sm">
               <span
                 aria-hidden="true"
                 className="block font-serif text-4xl leading-none text-primary select-none -mb-1"
               >
                 &ldquo;
               </span>
-              <p className="text-sm text-muted-foreground leading-relaxed">{quote}</p>
+              <p className="text-sm text-foreground/85 leading-relaxed">{quote}</p>
             </div>
 
             <div className="flex flex-wrap items-center lg:justify-end gap-2">

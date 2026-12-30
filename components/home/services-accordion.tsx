@@ -33,7 +33,7 @@ export function ServicesAccordion({
   const [openIndex, setOpenIndex] = useState<number | null>(items.length > 0 ? 0 : null)
 
   return (
-    <section id="experience" className="py-20 md:py-24 bg-background">
+    <section id="experience" className="py-20 md:py-24 bg-background/55 backdrop-blur-[2px]">
       <div className="container mx-auto max-w-5xl px-4">
         {/* Clean Header Row */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
@@ -70,8 +70,8 @@ export function ServicesAccordion({
                   rounded-2xl transition-colors duration-200 border
                   ${
                     isOpen
-                      ? "bg-[#0a1626] dark:bg-[#060f1a] text-white border-primary/40"
-                      : "bg-card text-foreground border-border hover:border-primary/40"
+                      ? "bg-[#0a1626]/95 dark:bg-[#060f1a]/95 backdrop-blur-md text-white border-primary/40"
+                      : "bg-card/85 backdrop-blur-md text-foreground border-border hover:border-primary/40"
                   }
                 `}
               >
