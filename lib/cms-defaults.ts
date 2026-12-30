@@ -68,6 +68,19 @@ export interface SiteSettings {
     resumeButtonHref: string
     signature: string
   }
+  research: {
+    visible: boolean
+    eyebrow: string
+    heading: string
+    description: string
+    ctaLabel: string
+    ctaHref: string
+  }
+  terrain: {
+    heroEnabled: boolean
+    heroMode: "satellite" | "topo"
+    explorerDefaultMode: "satellite" | "topo"
+  }
   contact: {
     eyebrow: string
     headingPrefix: string
@@ -273,6 +286,20 @@ export const defaultSiteSettings: SiteSettings = {
     resumeButtonLabel: "View Resume",
     resumeButtonHref: "/resume",
     signature: "Om Gaurav",
+  },
+  research: {
+    visible: true,
+    eyebrow: "Research interests",
+    heading: "How are IT students in Chitwan using AI?",
+    description:
+      "I'm interested in how students in Bharatpur and Narayangarh use AI to learn programming, how they check the answers they get, and which skills they want to develop next.",
+    ctaLabel: "Discuss this research",
+    ctaHref: "mailto:paudelg97@gmail.com",
+  },
+  terrain: {
+    heroEnabled: true,
+    heroMode: "satellite",
+    explorerDefaultMode: "satellite",
   },
   contact: {
     eyebrow: "Contact",
@@ -661,6 +688,14 @@ export function mergeSiteSettings(partial?: Partial<SiteSettings> | null): SiteS
     about: {
       ...defaultSiteSettings.about,
       ...(partial.about || {}),
+    },
+    research: {
+      ...defaultSiteSettings.research,
+      ...(partial.research || {}),
+    },
+    terrain: {
+      ...defaultSiteSettings.terrain,
+      ...(partial.terrain || {}),
     },
     contact: {
       ...defaultSiteSettings.contact,

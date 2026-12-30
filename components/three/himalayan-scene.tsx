@@ -33,6 +33,7 @@ const TERRAIN_FRAGMENT = /* glsl */ `
 
   uniform sampler2D uSatMap;
   uniform float uHasSat;
+  uniform float uSatMix;
   uniform float uLightMix;
   uniform vec3 uDarkBg;
   uniform vec3 uLightBg;
@@ -77,12 +78,15 @@ const TERRAIN_FRAGMENT = /* glsl */ `
     // Keep highlights clean and natural on bright snow summits
     satSurface = min(satSurface, vec3(1.12));
 
-    vec3 surface = mix(fallbackSurface, satSurface, uHasSat);
+    vec3 surface = mix(fallbackSurface, satSurface, uHasSat * uSatMix);
 
-    // Clean, subtle real-meter topographic contour overlay (1,000m golden index lines)
+    // Clean, subtle real-meter topographic contour overlay (250m minor in topo, 1,000m golden index)
+    float minorC = contourLine(vMeters, 250.0, 1.0);
     float majorC = contourLine(vMeters, 1000.0, 1.35);
     float heightMask = smoothstep(1200.0, 2200.0, vMeters);
-    surface = mix(surface, uGold, majorC * 0.28 * heightMask);
+    vec3 minorColor = mix(vec3(0.30, 0.46, 0.60), vec3(0.55, 0.48, 0.40), uLightMix);
+    surface = mix(surface, minorColor, minorC * 0.25 * (1.0 - uSatMix) * heightMask);
+    surface = mix(surface, uGold, majorC * mix(0.62, 0.28, uSatMix) * heightMask);
 
     // Seamless atmospheric horizon blend into page background
     float dist = length(vWorldPos.xz);
@@ -151,16 +155,21 @@ const WAYPOINTS = [
   { label: "Mardi & Poon Overlook", meters: 4500, lat: 28.47, lng: 83.93 },
 ]
 
-export function HimalayanScene() {
+export function HimalayanScene({ mode = "satellite" }: { mode?: "satellite" | "topo" }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const { resolvedTheme } = useTheme()
   const themeRef = useRef<"dark" | "light">("dark")
+  const modeRef = useRef<"satellite" | "topo">(mode)
   const [ready, setReady] = useState(false)
   const [waypoint, setWaypoint] = useState(WAYPOINTS[0])
 
   useEffect(() => {
     themeRef.current = resolvedTheme === "light" ? "light" : "dark"
   }, [resolvedTheme])
+
+  useEffect(() => {
+    modeRef.current = mode
+  }, [mode])
 
   useEffect(() => {
     const container = containerRef.current
@@ -212,6 +221,7 @@ export function HimalayanScene() {
         const uniforms = {
           uSatMap: { value: placeholderTex as THREE.Texture },
           uHasSat: { value: 0.0 },
+          uSatMix: { value: modeRef.current === "satellite" ? 1.0 : 0.0 },
           uLightMix: { value: themeRef.current === "light" ? 1.0 : 0.0 },
           uDarkBg: { value: new THREE.Color("#0c1b2c") },
           uLightBg: { value: new THREE.Color("#f8f5ef") },
@@ -322,6 +332,9 @@ export function HimalayanScene() {
           const desiredLight = themeRef.current === "light" ? 1.0 : 0.0
           uniforms.uLightMix.value +=
             (desiredLight - uniforms.uLightMix.value) * (1 - Math.exp(-7 * dt))
+          const desiredSat = modeRef.current === "satellite" ? 1.0 : 0.0
+          uniforms.uSatMix.value +=
+            (desiredSat - uniforms.uSatMix.value) * (1 - Math.exp(-7 * dt))
 
           scrollSmooth += (scrollTarget - scrollSmooth) * damp
           const pScale = prefersReducedMotion ? 0 : 1

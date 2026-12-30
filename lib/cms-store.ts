@@ -43,6 +43,10 @@ const LOCAL_DB_PATH = path.join(process.cwd(), ".data", "cms-db.json")
 
 let pgInitialized = false
 
+export function getStorageMode(): "neon" | "local" {
+  return hasDatabaseUrl() ? "neon" : "local"
+}
+
 function hasDatabaseUrl(): boolean {
   return Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0)
 }
@@ -311,6 +315,12 @@ export async function saveSiteSettings(nextSettings: Partial<SiteSettings>): Pro
     hero: nextSettings.hero ? { ...current.hero, ...nextSettings.hero } : current.hero,
     ribbon: nextSettings.ribbon ? { ...current.ribbon, ...nextSettings.ribbon } : current.ribbon,
     about: nextSettings.about ? { ...current.about, ...nextSettings.about } : current.about,
+    research: nextSettings.research
+      ? { ...current.research, ...nextSettings.research }
+      : current.research,
+    terrain: nextSettings.terrain
+      ? { ...current.terrain, ...nextSettings.terrain }
+      : current.terrain,
     contact: nextSettings.contact
       ? { ...current.contact, ...nextSettings.contact }
       : current.contact,

@@ -13,7 +13,7 @@ import {
   type SocialLinkItem,
 } from "@/lib/cms-defaults"
 
-type SectionTab = "hero" | "ribbon" | "about" | "visibility" | "contact"
+type SectionTab = "hero" | "ribbon" | "research" | "about" | "visibility" | "contact"
 
 export default function AdminSectionsPage() {
   const [settings, setSettings] = useState<SiteSettings>(defaultSiteSettings)
@@ -70,6 +70,12 @@ export default function AdminSectionsPage() {
   const updateContact = (patch: Partial<SiteSettings["contact"]>) =>
     setSettings((prev) => ({ ...prev, contact: { ...prev.contact, ...patch } }))
 
+  const updateResearch = (patch: Partial<SiteSettings["research"]>) =>
+    setSettings((prev) => ({ ...prev, research: { ...prev.research, ...patch } }))
+
+  const updateTerrain = (patch: Partial<SiteSettings["terrain"]>) =>
+    setSettings((prev) => ({ ...prev, terrain: { ...prev.terrain, ...patch } }))
+
   const addSocial = () => {
     const next: SocialLinkItem = {
       id: `soc-${Date.now()}`,
@@ -93,6 +99,7 @@ export default function AdminSectionsPage() {
   const tabs: { id: SectionTab; label: string }[] = [
     { id: "hero", label: "Hero & Socials" },
     { id: "ribbon", label: "Marquee Ribbon" },
+    { id: "research", label: "Research & 3D Terrain" },
     { id: "about", label: "About Me" },
     { id: "visibility", label: "Section Headings & Visibility" },
     { id: "contact", label: "Contact & Footer" },
@@ -465,6 +472,162 @@ export default function AdminSectionsPage() {
                   >
                     <Plus className="h-4 w-4" /> Add
                   </Button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* RESEARCH & 3D TERRAIN TAB */}
+          {activeTab === "research" && (
+            <div className="space-y-6">
+              <div className="rounded-2xl border border-border bg-card p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h2 className="font-display text-base font-semibold">Research Interests Section</h2>
+                    <p className="text-xs text-muted-foreground">
+                      Edit or hide the Research Interests block on the homepage.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => updateResearch({ visible: !settings.research.visible })}
+                    className="rounded-full gap-1.5"
+                  >
+                    {settings.research.visible ? (
+                      <>
+                        <Eye className="h-3.5 w-3.5 text-primary" /> Visible
+                      </>
+                    ) : (
+                      <>
+                        <EyeOff className="h-3.5 w-3.5" /> Hidden
+                      </>
+                    )}
+                  </Button>
+                </div>
+
+                <div className="grid sm:grid-cols-3 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-muted-foreground">Eyebrow</label>
+                    <Input
+                      value={settings.research.eyebrow}
+                      onChange={(e) => updateResearch({ eyebrow: e.target.value })}
+                      className="bg-background rounded-xl h-10"
+                    />
+                  </div>
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <label className="text-xs font-medium text-muted-foreground">Heading</label>
+                    <Input
+                      value={settings.research.heading}
+                      onChange={(e) => updateResearch({ heading: e.target.value })}
+                      className="bg-background rounded-xl h-10"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">Description</label>
+                  <Textarea
+                    value={settings.research.description}
+                    onChange={(e) => updateResearch({ description: e.target.value })}
+                    rows={3}
+                    className="bg-background rounded-xl"
+                  />
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-muted-foreground">CTA Label</label>
+                    <Input
+                      value={settings.research.ctaLabel}
+                      onChange={(e) => updateResearch({ ctaLabel: e.target.value })}
+                      className="bg-background rounded-xl h-10"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-muted-foreground">CTA Link</label>
+                    <Input
+                      value={settings.research.ctaHref}
+                      onChange={(e) => updateResearch({ ctaHref: e.target.value })}
+                      placeholder="mailto:paudelg97@gmail.com"
+                      className="bg-background rounded-xl h-10"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-border bg-card p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h2 className="font-display text-base font-semibold">3D Nepal Satellite Terrain</h2>
+                    <p className="text-xs text-muted-foreground">
+                      Control the Three.js real SRTM / Esri satellite backdrop and Trek Explorer default layer.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => updateTerrain({ heroEnabled: !settings.terrain.heroEnabled })}
+                    className="rounded-full gap-1.5"
+                  >
+                    {settings.terrain.heroEnabled ? (
+                      <>
+                        <Eye className="h-3.5 w-3.5 text-primary" /> 3D Backdrop On
+                      </>
+                    ) : (
+                      <>
+                        <EyeOff className="h-3.5 w-3.5" /> 3D Backdrop Off
+                      </>
+                    )}
+                  </Button>
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-5">
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-muted-foreground block">
+                      Hero 3D Terrain Style
+                    </label>
+                    <div className="flex gap-2">
+                      {(["satellite", "topo"] as const).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => updateTerrain({ heroMode: m })}
+                          className={`rounded-full px-4 py-1.5 text-xs font-medium border capitalize cursor-pointer ${
+                            settings.terrain.heroMode === m
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "bg-background text-muted-foreground border-border hover:text-foreground"
+                          }`}
+                        >
+                          {m === "satellite" ? "Bright Satellite" : "Topographic Contours"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-muted-foreground block">
+                      Trek Explorer Default View
+                    </label>
+                    <div className="flex gap-2">
+                      {(["satellite", "topo"] as const).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => updateTerrain({ explorerDefaultMode: m })}
+                          className={`rounded-full px-4 py-1.5 text-xs font-medium border capitalize cursor-pointer ${
+                            settings.terrain.explorerDefaultMode === m
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "bg-background text-muted-foreground border-border hover:text-foreground"
+                          }`}
+                        >
+                          {m === "satellite" ? "Satellite" : "Topo"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

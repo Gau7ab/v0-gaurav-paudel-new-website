@@ -27,11 +27,11 @@ const dancingScript = Dancing_Script({
 })
 
 export const metadata: Metadata = {
-  title: "Om Prakash Paudel Gaurav - Trekker & MBA Scholar | Portfolio",
+  title: "Gaurav Paudel | Business, Education & Himalayan Treks | Portfolio",
   description:
-    "Om Prakash Paudel Gaurav - MBA Scholar, Himalayan Trekker & Adventure Explorer. Explore trekking portfolio, personality assessments, and professional experience.",
+    "Om Prakash (Gaurav) Paudel leads Aakar Academy in Chitwan, Nepal. Explore his work, MBA research interests and Himalayan treks.",
   keywords:
-    "Om Prakash Paudel, Om Prakash Paudel Gaurav, Om Gaurav, trekker Nepal, MBA scholar Nepal, Himalayan trekking, adventure explorer, mountain guide, trek portfolio, Om Prakash",
+    "Om Prakash Paudel, Om Prakash Paudel Gaurav, Om Gaurav, trekker Nepal, MBA scholar Nepal, Himalayan trekking, Aakar Academy, business development, trek portfolio, Om Prakash",
   authors: [{ name: "Om Prakash Paudel Gaurav" }],
   creator: "Om Prakash Paudel",
   metadataBase: new URL("https://omgaurav.com.np"),
@@ -42,9 +42,9 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://omgaurav.com.np",
-    title: "Om Prakash Paudel Gaurav - Trekker & MBA Scholar",
+    title: "Gaurav Paudel | Business, Education & Himalayan Treks",
     description:
-      "MBA Scholar, Himalayan Trekker & Adventure Explorer. View my trekking portfolio, personality assessment, and professional journey.",
+      "Om Prakash (Gaurav) Paudel leads Aakar Academy in Chitwan, Nepal. Explore his work, MBA research interests and Himalayan treks.",
     siteName: "Om Prakash Paudel Portfolio",
     images: [
       {
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Om Prakash Paudel Gaurav - Trekker & MBA Scholar",
+    title: "Gaurav Paudel | Business, Education & Himalayan Treks",
     description: "Explore my Himalayan adventures, MBA insights, and professional portfolio.",
     creator: "@gaurab__as_a",
     images: ["https://omgaurav.com.np/images/himalayan-hero.jpg"],

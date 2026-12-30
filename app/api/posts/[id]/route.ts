@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { revalidatePath } from "next/cache"
 import { getAdminSessionFromRequest } from "@/lib/auth"
 import { deletePost, getPostById, updatePost } from "@/lib/cms-store"
 
@@ -43,6 +44,9 @@ export async function PUT(request: NextRequest, props: { params: Promise<{ id: s
     if (!updated) {
       return NextResponse.json({ error: "Post not found" }, { status: 404 })
     }
+    revalidatePath("/")
+    revalidatePath("/blog")
+    revalidatePath("/travel")
     return NextResponse.json(updated)
   } catch (error) {
     console.error("Post PUT error:", error)
@@ -63,6 +67,9 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
     if (!updated) {
       return NextResponse.json({ error: "Post not found" }, { status: 404 })
     }
+    revalidatePath("/")
+    revalidatePath("/blog")
+    revalidatePath("/travel")
     return NextResponse.json(updated)
   } catch (error) {
     console.error("Post PATCH error:", error)
@@ -79,6 +86,9 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
   try {
     const { id } = await props.params
     await deletePost(id)
+    revalidatePath("/")
+    revalidatePath("/blog")
+    revalidatePath("/travel")
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error("Post DELETE error:", error)

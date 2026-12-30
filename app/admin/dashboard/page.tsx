@@ -36,15 +36,21 @@ export default function AdminDashboardPage() {
     unreadMessages: 0,
   })
   const [loading, setLoading] = useState(true)
+  const [storageMode, setStorageMode] = useState<"neon" | "local" | null>(null)
 
   useEffect(() => {
     const load = async () => {
       try {
-        const [portfolioRes, postsRes, messagesRes] = await Promise.all([
+        const [sessionRes, portfolioRes, postsRes, messagesRes] = await Promise.all([
+          fetch("/api/admin/session", { cache: "no-store" }),
           fetch("/api/portfolio", { cache: "no-store" }),
           fetch("/api/posts?admin=true", { cache: "no-store" }),
           fetch("/api/admin/messages", { cache: "no-store" }),
         ])
+        if (sessionRes.ok) {
+          const sess = await sessionRes.json()
+          if (sess.storage) setStorageMode(sess.storage)
+        }
         const portfolio = portfolioRes.ok ? await portfolioRes.json() : {}
         const posts = postsRes.ok ? await postsRes.json() : []
         const msgData = messagesRes.ok ? await messagesRes.json() : { messages: [] }
@@ -110,7 +116,17 @@ export default function AdminDashboardPage() {
       title="Overview"
       subtitle="Control every section, logo, portfolio item, and story on omgaurav.com.np"
       actions={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {storageMode && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[11px] font-medium text-muted-foreground">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  storageMode === "neon" ? "bg-emerald-500" : "bg-primary"
+                }`}
+              />
+              {storageMode === "neon" ? "Neon PostgreSQL Live" : "Local JSON Fallback"}
+            </span>
+          )}
           <Link href="/admin/posts/new?type=blog">
             <Button size="sm" variant="outline" className="rounded-full gap-1.5">
               <PenLine className="h-3.5 w-3.5" /> New Blog

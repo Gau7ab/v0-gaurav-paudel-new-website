@@ -32,7 +32,6 @@ import { ServicesAccordion, type AccordionServiceItem } from "@/components/home/
 import { AboutShowcase } from "@/components/home/about-showcase"
 import { SectionEyebrow } from "@/components/home/sparkle-accent"
 
-// Client-only dynamic imports keep initial HTML SSR instant and Three.js bundle off the critical path
 const HimalayanScene = dynamic(
   () => import("@/components/three/himalayan-scene").then((m) => m.HimalayanScene),
   { ssr: false },
@@ -158,7 +157,7 @@ export default function Home() {
   }
 
   const education = portfolio.education.map((edu: any) => ({
-    year: edu.start_date || "",
+    year: [edu.start_date === "SLC" ? "" : edu.start_date, edu.end_date].filter(Boolean).join(" – "),
     degree: edu.degree,
     school: edu.institution,
     location: edu.location || "",
@@ -208,13 +207,13 @@ export default function Home() {
 
   return (
     <div className="relative min-h-screen">
-      {/* Live 3D Himalayan Topographic Relief (fixed scroll-linked WebGL canvas) */}
-      <HimalayanScene />
+      {/* Live 3D Real Nepal SRTM + Esri Satellite Terrain (configurable in Admin Studio) */}
+      {settings.terrain.heroEnabled && <HimalayanScene mode={settings.terrain.heroMode} />}
 
       <div className="relative z-10">
         <TrekModal trek={selectedTrek} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
 
-        {/* 1. Hero Section over open 3D Himalayan horizon */}
+        {/* Hero Section */}
         {settings.sections.hero.visible && (
           <HeroSection
             greeting={settings.hero.greeting}
@@ -237,12 +236,12 @@ export default function Home() {
           />
         )}
 
-        {/* 2. Marquee Ribbon */}
+        {/* Marquee Ribbon */}
         {settings.ribbon.visible && (
           <MarqueeRibbon items={settings.ribbon.items} speedSeconds={settings.ribbon.speedSeconds} />
         )}
 
-        {/* 3. Experience Accordion */}
+        {/* Experience Accordion */}
         {settings.sections.experience.visible && (
           <ServicesAccordion
             eyebrow={settings.sections.experience.eyebrow}
@@ -254,27 +253,7 @@ export default function Home() {
           />
         )}
 
-        {/* 4. About Me Showcase */}
-        {settings.sections.about.visible && (
-          <AboutShowcase
-            eyebrow={settings.about.eyebrow}
-            headingPrefix={settings.about.headingPrefix}
-            headingHighlight={settings.about.headingHighlight}
-            name={settings.hero.name}
-            description={settings.about.description}
-            secondaryParagraph={settings.about.secondaryParagraph}
-            educationNote={settings.about.educationNote}
-            trekkingNote={settings.about.trekkingNote}
-            closingQuote={settings.about.closingQuote}
-            portraitImage={settings.about.portraitUrl}
-            resumeButtonLabel={settings.about.resumeButtonLabel}
-            resumeButtonHref={settings.about.resumeButtonHref}
-            signature={settings.about.signature}
-            skills={skills}
-          />
-        )}
-
-        {/* 5. Projects */}
+        {/* Projects */}
         {settings.sections.projects.visible && (
           <section id="projects" className="py-20 md:py-24 bg-background/60 backdrop-blur-[2px]">
             <div className="container mx-auto max-w-5xl px-4">
@@ -298,7 +277,53 @@ export default function Home() {
           </section>
         )}
 
-        {/* 6. Interactive 3D Trekking Portfolio */}
+        {/* Research Interests (100% editable in Admin Studio) */}
+        {settings.research.visible && (
+          <section
+            id="research"
+            className="scroll-mt-24 border-y border-border/60 bg-background/72 backdrop-blur-sm py-16 md:py-20"
+          >
+            <div className="container mx-auto max-w-5xl px-4">
+              <SectionEyebrow label={settings.research.eyebrow} />
+              <h2 className="mt-2 max-w-3xl font-display text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+                {settings.research.heading}
+              </h2>
+              <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
+                {settings.research.description}
+              </p>
+              {settings.research.ctaLabel && (
+                <a
+                  className="mt-6 inline-flex items-center gap-2 font-medium text-primary hover:underline"
+                  href={settings.research.ctaHref || `mailto:${settings.contact.email}`}
+                >
+                  {settings.research.ctaLabel} <ArrowRight className="h-4 w-4" />
+                </a>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* About Me Showcase */}
+        {settings.sections.about.visible && (
+          <AboutShowcase
+            eyebrow={settings.about.eyebrow}
+            headingPrefix={settings.about.headingPrefix}
+            headingHighlight={settings.about.headingHighlight}
+            name={settings.hero.name}
+            description={settings.about.description}
+            secondaryParagraph={settings.about.secondaryParagraph}
+            educationNote={settings.about.educationNote}
+            trekkingNote={settings.about.trekkingNote}
+            closingQuote={settings.about.closingQuote}
+            portraitImage={settings.about.portraitUrl}
+            resumeButtonLabel={settings.about.resumeButtonLabel}
+            resumeButtonHref={settings.about.resumeButtonHref}
+            signature={settings.about.signature}
+            skills={skills}
+          />
+        )}
+
+        {/* Interactive 3D Trekking Portfolio */}
         {settings.sections.treks.visible && (
           <section
             id="portfolio"
@@ -320,13 +345,16 @@ export default function Home() {
                 )}
               </div>
 
-              {/* Interactive 3D Peak Relief Diorama */}
-              <TrekPeakExplorer treks={treks} onSelectTrekModal={handleTrekClick} />
+              <TrekPeakExplorer
+                treks={treks}
+                defaultMode={settings.terrain.explorerDefaultMode}
+                onSelectTrekModal={handleTrekClick}
+              />
             </div>
           </section>
         )}
 
-        {/* 7. Resume Overview */}
+        {/* Resume Overview */}
         {settings.sections.resume.visible && (
           <section id="resume" className="py-20 md:py-24 bg-background/68 backdrop-blur-[2px]">
             <div className="container mx-auto max-w-5xl px-4">
@@ -429,7 +457,7 @@ export default function Home() {
           </section>
         )}
 
-        {/* 8. Latest Blog & Travel Stories */}
+        {/* Latest Blog & Travel Stories */}
         {settings.sections.stories.visible && (
           <FeaturedPosts
             eyebrow={settings.sections.stories.eyebrow}
@@ -439,7 +467,7 @@ export default function Home() {
           />
         )}
 
-        {/* 9. Contact Section */}
+        {/* Contact Section */}
         {settings.sections.contact.visible && (
           <section
             id="contact"
@@ -588,7 +616,7 @@ export default function Home() {
           </section>
         )}
 
-        {/* 10. Quiet Footer */}
+        {/* Quiet Footer */}
         <footer className="bg-[#0a1626]/95 dark:bg-[#060f1a]/95 backdrop-blur-md text-slate-400 border-t border-white/10 py-8">
           <div className="container mx-auto max-w-5xl px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
             <span className="font-display text-sm font-semibold text-white">

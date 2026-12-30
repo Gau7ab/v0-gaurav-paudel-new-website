@@ -65,10 +65,15 @@ export function HeroSection({
   treks,
   skills,
 }: HeroSectionProps) {
-  const shortTags =
-    skills.length >= 4
-      ? skills.slice(0, 4).map((s) => s.name.split("&")[0].trim())
-      : ["Trekking", "Leadership", "MBA Strategy", "Route Planning"]
+  const leadershipSkills = skills.filter((s) =>
+    /leadership|management|marketing/i.test(s.category || ""),
+  )
+  const shortTags = (leadershipSkills.length >= 3 ? leadershipSkills : skills)
+    .slice(0, 4)
+    .map((s) => s.name.split("&")[0].trim())
+
+  const displayTags =
+    shortTags.length > 0 ? shortTags : ["Team Leadership", "MBA Strategy", "Route Planning"]
 
   const previewTreks =
     treks.length >= 4
@@ -82,18 +87,18 @@ export function HeroSection({
 
   return (
     <section id="home" className="relative overflow-hidden bg-transparent pt-6 sm:pt-10 pb-0">
-      {/* Subtle top-only atmospheric gradient so headline & subtitle stay crisp in both themes */}
+      {/* Subtle top atmospheric scrim so headline & subtitle stay crisp over bright satellite peaks */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-background via-background/80 to-transparent"
       />
       <div className="container relative z-10 mx-auto max-w-5xl px-4">
-        {/* Top Row: Headline centered cleanly; Stamp Seal pinned to exact max-w-5xl right rail */}
+        {/* Top Row: Headline centered cleanly; Stamp Seal pinned to max-w-5xl right rail when set */}
         <div className="relative mb-4 sm:mb-6">
           <div className="text-center">
             {badgeText && (
               <div className="flex justify-center mb-4">
-                <span className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/80 backdrop-blur-md px-4 py-1.5 text-xs font-medium text-muted-foreground">
+                <span className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/85 backdrop-blur-md px-4 py-1.5 text-xs font-medium text-muted-foreground">
                   <span className="h-2 w-2 rounded-full bg-primary" />
                   {badgeText}
                 </span>
@@ -110,16 +115,18 @@ export function HeroSection({
             </p>
           </div>
 
-          <div className="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2">
-            <ConnectStampBadge href={secondaryCtaHref} text={stampText} />
-          </div>
+          {stampText && stampText.trim().length > 0 && (
+            <div className="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2">
+              <ConnectStampBadge href={secondaryCtaHref} text={stampText} />
+            </div>
+          )}
         </div>
 
         {/* 3-Column Editorial Stage */}
         <div className="grid grid-cols-1 lg:grid-cols-12 items-end gap-8 lg:gap-4">
           {/* LEFT RAIL */}
           <div className="lg:col-span-3 flex flex-col sm:flex-row lg:flex-col justify-between lg:justify-end gap-5 pb-6 lg:pb-12 order-2 lg:order-1">
-            <div className="rounded-2xl bg-card/88 dark:bg-background/72 backdrop-blur-md p-3.5 border border-border/60 space-y-5 shadow-sm">
+            <div className="rounded-2xl bg-card/88 dark:bg-background/72 backdrop-blur-md p-4 border border-border/60 space-y-5 shadow-sm">
               {socialLinks.length > 0 && (
                 <div>
                   <p className="text-xs font-medium text-muted-foreground mb-2.5">Follow me</p>
@@ -144,7 +151,7 @@ export function HeroSection({
               )}
 
               <div>
-                <div className="flex items-center -space-x-2 mb-2">
+                <div className="flex items-center -space-x-2 mb-2.5">
                   {previewTreks.map((trek, idx) => (
                     <div
                       key={idx}
@@ -155,15 +162,18 @@ export function HeroSection({
                         src={trek.image || "/images/abc4.jpeg"}
                         alt={trek.name}
                         fill
+                        sizes="36px"
                         className="object-cover"
                       />
                     </div>
                   ))}
                 </div>
-                <p className="text-sm font-semibold leading-snug">
-                  <span className="text-primary">{treks.length || 7} Himalayan Treks</span>{" "}
-                  <span className="text-foreground font-normal">· {trekPeakLabel}</span>
+                <p className="text-sm font-semibold text-primary leading-snug">
+                  {treks.length || 7} Himalayan Treks
                 </p>
+                {trekPeakLabel && (
+                  <p className="text-xs font-medium text-foreground/85 mt-0.5">{trekPeakLabel}</p>
+                )}
                 <p className="text-xs text-muted-foreground mt-0.5">{trekSubtext}</p>
               </div>
             </div>
@@ -212,7 +222,7 @@ export function HeroSection({
             </div>
 
             <div className="flex flex-wrap items-center lg:justify-end gap-2">
-              {shortTags.map((tag, idx) => (
+              {displayTags.map((tag, idx) => (
                 <span
                   key={`${tag}-${idx}`}
                   className={

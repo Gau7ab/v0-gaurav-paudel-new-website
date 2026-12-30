@@ -29,6 +29,7 @@ export interface ExplorerTrek {
 
 interface TrekPeakExplorerProps {
   treks: ExplorerTrek[]
+  defaultMode?: "satellite" | "topo"
   onSelectTrekModal?: (trek: ExplorerTrek) => void
 }
 
@@ -104,17 +105,25 @@ const DIORAMA_FRAGMENT = /* glsl */ `
   }
 `
 
-export function TrekPeakExplorer({ treks, onSelectTrekModal }: TrekPeakExplorerProps) {
+export function TrekPeakExplorer({
+  treks,
+  defaultMode = "satellite",
+  onSelectTrekModal,
+}: TrekPeakExplorerProps) {
   const mountRef = useRef<HTMLDivElement>(null)
   const { resolvedTheme } = useTheme()
   const themeRef = useRef<"dark" | "light">("dark")
 
   const [selectedIndex, setSelectedIndex] = useState(0)
-  const [viewMode, setViewMode] = useState<"satellite" | "topo">("satellite")
+  const [viewMode, setViewMode] = useState<"satellite" | "topo">(defaultMode)
   const [loadingRegion, setLoadingRegion] = useState(true)
 
   const selectedIndexRef = useRef(0)
-  const viewModeRef = useRef<"satellite" | "topo">("satellite")
+  const viewModeRef = useRef<"satellite" | "topo">(defaultMode)
+
+  useEffect(() => {
+    setViewMode(defaultMode)
+  }, [defaultMode])
 
   const mappedTreks = treks.map((trek, idx) => ({
     ...trek,
@@ -516,7 +525,7 @@ export function TrekPeakExplorer({ treks, onSelectTrekModal }: TrekPeakExplorerP
 
         <div
           ref={mountRef}
-          className="relative h-[340px] sm:h-[380px] w-full cursor-grab active:cursor-grabbing select-none"
+          className="relative flex-1 min-h-[340px] sm:min-h-[380px] w-full cursor-grab active:cursor-grabbing select-none"
         >
           {loadingRegion && (
             <div className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground">

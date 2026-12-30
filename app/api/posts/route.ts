@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { revalidatePath } from "next/cache"
 import { getAdminSessionFromRequest } from "@/lib/auth"
 import { createPost, listPosts } from "@/lib/cms-store"
 
@@ -53,6 +54,9 @@ export async function POST(request: NextRequest) {
     }
 
     const created = await createPost(body)
+    revalidatePath("/")
+    revalidatePath("/blog")
+    revalidatePath("/travel")
     return NextResponse.json(created, { status: 201 })
   } catch (error) {
     console.error("Posts POST error:", error)

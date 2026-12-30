@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { revalidatePath } from "next/cache"
 import { getAdminSessionFromRequest } from "@/lib/auth"
 import {
   createCollectionItem,
@@ -7,6 +8,8 @@ import {
   updateCollectionItem,
   type CollectionName,
 } from "@/lib/cms-store"
+
+export const dynamic = "force-dynamic"
 
 const ALLOWED_TABLES = ["about", "skills", "experience", "education", "projects", "achievements", "treks"] as const
 const DELETABLE_TABLES: CollectionName[] = [
@@ -18,6 +21,12 @@ const DELETABLE_TABLES: CollectionName[] = [
   "treks",
 ]
 
+function revalidateSite() {
+  revalidatePath("/")
+  revalidatePath("/resume")
+  revalidatePath("/portfolio")
+}
+
 export async function GET(request: NextRequest) {
   const table = request.nextUrl.searchParams.get("table")
   if (!table || !ALLOWED_TABLES.includes(table as any)) {
@@ -26,7 +35,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const data = await getCollection(table as CollectionName | "about")
-    return NextResponse.json({ data })
+    return NextResponse.json({ data }, { headers: { "Cache-Control": "no-store" } })
   } catch (error) {
     console.error("Content GET error:", error)
     return NextResponse.json({ error: "Failed to fetch" }, { status: 500 })
@@ -46,6 +55,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid table" }, { status: 400 })
     }
     const created = await createCollectionItem(table, fields)
+    revalidateSite()
     return NextResponse.json({ data: created })
   } catch (error) {
     console.error("Content POST error:", error)
@@ -69,6 +79,7 @@ export async function PUT(request: NextRequest) {
     if (!updated) {
       return NextResponse.json({ error: "Item not found" }, { status: 404 })
     }
+    revalidateSite()
     return NextResponse.json({ data: updated })
   } catch (error) {
     console.error("Content PUT error:", error)
@@ -90,6 +101,7 @@ export async function DELETE(request: NextRequest) {
 
   try {
     await deleteCollectionItem(table, Number(id))
+    revalidateSite()
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error("Content DELETE error:", error)

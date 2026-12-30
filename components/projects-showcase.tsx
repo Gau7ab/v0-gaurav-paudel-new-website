@@ -47,7 +47,7 @@ export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
                 {project.title}
               </h3>
 
-              <p className="text-sm text-muted-foreground leading-relaxed mb-5 line-clamp-3">
+              <p className="text-sm text-muted-foreground leading-relaxed mb-5">
                 {project.description}
               </p>
 
@@ -63,14 +63,14 @@ export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
                   ))}
                 </div>
 
-                {project.live_url && project.live_url !== "#" && (
+                {project.live_url && project.live_url !== "#" && !/^https?:\/\/(www\.)?omgaurav\.com\.np\/?$/i.test(project.live_url) && (
                   <a
                     href={project.live_url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-xs font-semibold text-foreground hover:text-primary transition-colors shrink-0"
                   >
-                    Visit
+                    {project.live_url.includes("v0-aakar-academy-website") ? "Preview" : "Visit"}
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
                 )}

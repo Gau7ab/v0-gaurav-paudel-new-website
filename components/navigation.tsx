@@ -28,7 +28,7 @@ export function Navigation() {
       setIsScrolled(currentScrollY > 16)
 
       if (pathname === "/") {
-        const sections = ["home", "experience", "about", "projects", "portfolio", "resume", "contact"]
+        const sections = ["home", "experience", "projects", "research", "about", "portfolio", "resume", "contact"]
         const scrollPosition = currentScrollY + 140
 
         for (const section of sections) {
@@ -115,10 +115,6 @@ export function Navigation() {
 
   const toggleTheme = () => {
     setTheme(theme === "dark" ? "light" : "dark")
-  }
-
-  if (!mounted) {
-    return <div className="h-20" />
   }
 
   return (
@@ -250,7 +246,7 @@ export function Navigation() {
                 type="button"
                 data-theme-toggle
                 onClick={toggleTheme}
-                aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+                aria-label={mounted ? `Switch to ${theme === "dark" ? "light" : "dark"} mode` : "Toggle theme"}
                 className="relative flex h-8 w-8 items-center justify-center rounded-full border border-border bg-muted/60 dark:bg-white/5 text-foreground hover:border-primary/60 hover:text-primary transition-colors cursor-pointer"
               >
                 <Sun className="h-3.5 w-3.5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />

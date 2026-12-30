@@ -35,6 +35,7 @@ export function usePortfolioData() {
         : extractImageUrl(trek.image_url || ""),
     }))
 
+  // Always respect exact Neon DB values edited in /admin with zero silent overrides
   const settings: SiteSettings = mergeSiteSettings(data?.settings)
 
   return {
