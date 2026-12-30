@@ -1,117 +1,40 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import Image from "next/image"
+"use client"
+
+import { usePortfolioData } from "@/hooks/use-portfolio-data"
 
 export default function Resume() {
-  const education = [
-    {
-      year: "Present",
-      degree: "Master in Business Administration (MBA)",
-      school: "Boston International College",
-      location: "Bharatpuur-10, Nepal",
-    },
-    {
-      year: "2024",
-      degree: "Bachelor in Business Administration (BBA)",
-      school: "Saptagandaki Multiple Campus",
-      location: "Bharatpur-10, Chitwan",
-    },
-    {
-      year: "2019",
-      degree: "Secondary Level (+2) in Management",
-      school: "Eden Garden English Secondary School",
-      location: "Bharatpur-10, Chitwan",
-    },
-    {
-      year: "2016",
-      degree: "SLC",
-      school: "Madi Secondary School",
-      location: "Madi-03, Chitwan",
-    },
-  ]
-
+  const { settings, education, experience, skills, treks, isLoading, error } = usePortfolioData()
+  const heading = "mt-8 mb-4 border-b border-border pb-2 font-display text-xl font-semibold"
   return (
-    <div className="container mx-auto py-12">
-      <div className="grid gap-8 md:grid-cols-[2fr,1fr]">
-        <div className="space-y-8">
-          <Card>
-            <CardHeader>
-              <CardTitle>Education</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="relative space-y-8 before:absolute before:inset-0 before:ml-5 before:h-full before:w-0.5 before:-translate-x-px before:bg-gradient-to-b before:from-transparent before:via-slate-300 before:to-transparent">
-                {education.map((edu, index) => (
-                  <div key={index} className="relative flex items-center gap-6">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-white text-xs">
-                      {edu.year}
-                    </div>
-                    <div className="flex flex-col">
-                      <h3 className="font-semibold">{edu.degree}</h3>
-                      <p className="text-muted-foreground">{edu.school}</p>
-                      <p className="text-sm text-muted-foreground">{edu.location}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Skills</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <h3 className="font-semibold">Marketing</h3>
-                  <ul className="mt-2 list-disc pl-4 text-muted-foreground">
-                    <li>Digital Marketing</li>
-                    <li>Brand Management</li>
-                    <li>Market Research</li>
-                    <li>Social Media Marketing</li>
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="font-semibold">Technical</h3>
-                  <ul className="mt-2 list-disc pl-4 text-muted-foreground">
-                    <li>MS Office Suite</li>
-                    <li>Data Analysis</li>
-                    <li>Digital Tools</li>
-                    <li>Project Management</li>
-                  </ul>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="space-y-8">
-          <Card className="overflow-hidden">
-            <Image
-              src="/images/design-mode/Poon_hill.jpg.jpeg"
-              alt="Trekking photo"
-              width={400}
-              height={600}
-              className="w-full object-cover"
-            />
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Trekking Achievements</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="space-y-2 text-muted-foreground">
-                <li>Annapurna Base Camp (ABC)</li>
-                <li>Mardi Himal</li>
-                <li>Gosaikunda</li>
-                <li>Poon Hill</li>
-                <li>Tilicho Lake</li>
-                <li>Khumai</li>
-              </ul>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </div>
+    <article className="mx-auto max-w-3xl px-5 py-12 leading-relaxed print:py-0 print:text-sm">
+      <style>{`@media print { nav, body > header, footer, [role="navigation"] { display:none !important } body, article { background:white !important; color:black !important } }`}</style>
+      <button type="button" className="mb-5 rounded-full bg-primary px-5 py-2 font-medium text-primary-foreground print:hidden"
+        onClick={() => window.print()} disabled={isLoading}>Print or save as PDF</button>
+      <h1 className="font-display text-3xl font-bold">Om Prakash “Gaurav” Paudel</h1>
+      <p className="mt-2">{settings.contact.location} · <a className="underline" href={`mailto:${settings.contact.email}`}>{settings.contact.email}</a></p>
+      {error && <p role="status" className="print:hidden">Showing saved information. The latest updates could not be loaded.</p>}
+      {settings.sections.experience.visible && experience.length > 0 && <>
+        <h2 className={heading}>Experience</h2>
+        {experience.map((job: any) => (
+          <section className="mb-5 break-inside-avoid" key={job.id || job.title}>
+            <h3 className="font-semibold">{job.title} · {job.company}</h3>
+            <p className="text-sm text-muted-foreground">{[job.start_date, job.is_current ? "Present" : job.end_date].filter(Boolean).join(" – ")}</p>
+            <p className="mt-1">{job.description}</p>
+          </section>
+        ))}
+      </>}
+      <h2 className={heading}>Education</h2>
+      {education.map((edu: any) => (
+        <section key={edu.id || edu.degree} className="mb-4 break-inside-avoid">
+          <h3 className="font-semibold">{edu.degree}</h3>
+          <p>{[edu.institution, edu.location, [edu.start_date === "SLC" ? "" : edu.start_date, edu.end_date].filter(Boolean).join(" – ")].filter(Boolean).join(" · ")}</p>
+        </section>
+      ))}
+      {skills.length > 0 && <><h2 className={heading}>Skills</h2><p>{skills.map((s: any) => s.name).join(" · ")}</p></>}
+      {settings.sections.treks.visible && treks.length > 0 && <>
+        <h2 className={heading}>Himalayan treks</h2>
+        <p>{treks.map((t: any) => t.name).join(" · ")}</p>
+      </>}
+    </article>
   )
 }
