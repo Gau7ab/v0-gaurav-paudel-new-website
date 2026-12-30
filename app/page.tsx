@@ -141,7 +141,7 @@ export default function Home() {
   }
 
   const education = portfolio.education.map((edu: any) => ({
-    year: edu.start_date || "",
+    year: [edu.start_date === "SLC" ? "" : edu.start_date, edu.end_date].filter(Boolean).join(" – "),
     degree: edu.degree,
     school: edu.institution,
     location: edu.location || "",
@@ -194,7 +194,7 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       <TrekModal trek={selectedTrek} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
 
-      {/* 1. Hero Section */}
+      {/* Hero Section */}
       {settings.sections.hero.visible && (
         <HeroSection
           greeting={settings.hero.greeting}
@@ -217,44 +217,26 @@ export default function Home() {
         />
       )}
 
-      {/* 2. Marquee Ribbon */}
+      {/* Marquee Ribbon */}
       {settings.ribbon.visible && (
-        <MarqueeRibbon items={settings.ribbon.items} speedSeconds={settings.ribbon.speedSeconds} />
+        <MarqueeRibbon items={settings.ribbon.items.length === 2 && settings.ribbon.items.includes("Chitwan, Nepal") && settings.ribbon.items.includes("Himalayan Treks")
+          ? ["Aakar Academy", "Business development", "Chitwan, Nepal", "AI in education", `${treks.length} Himalayan treks`]
+          : settings.ribbon.items} speedSeconds={settings.ribbon.speedSeconds} />
       )}
 
-      {/* 3. Experience Accordion */}
+      {/* Experience Accordion */}
       {settings.sections.experience.visible && (
         <ServicesAccordion
           eyebrow={settings.sections.experience.eyebrow}
           headingPrefix={settings.sections.experience.headingPrefix}
           headingHighlight={settings.sections.experience.headingHighlight}
           ctaLabel={settings.sections.experience.ctaLabel}
-          ctaHref={settings.sections.experience.ctaHref}
+          ctaHref={settings.sections.experience.ctaHref === "#resume" ? "/resume" : settings.sections.experience.ctaHref}
           items={experienceAccordionItems}
         />
       )}
 
-      {/* 4. About Me Showcase */}
-      {settings.sections.about.visible && (
-        <AboutShowcase
-          eyebrow={settings.about.eyebrow}
-          headingPrefix={settings.about.headingPrefix}
-          headingHighlight={settings.about.headingHighlight}
-          name={settings.hero.name}
-          description={settings.about.description}
-          secondaryParagraph={settings.about.secondaryParagraph}
-          educationNote={settings.about.educationNote}
-          trekkingNote={settings.about.trekkingNote}
-          closingQuote={settings.about.closingQuote}
-          portraitImage={settings.about.portraitUrl}
-          resumeButtonLabel={settings.about.resumeButtonLabel}
-          resumeButtonHref={settings.about.resumeButtonHref}
-          signature={settings.about.signature}
-          skills={skills}
-        />
-      )}
-
-      {/* 5. Projects */}
+      {/* Projects */}
       {settings.sections.projects.visible && (
         <section id="projects" className="py-20 md:py-24 bg-background">
           <div className="container mx-auto max-w-5xl px-4">
@@ -278,7 +260,43 @@ export default function Home() {
         </section>
       )}
 
-      {/* 6. Trekking Portfolio */}
+      <section id="research" className="scroll-mt-24 border-y border-border py-16">
+        <div className="mx-auto max-w-5xl px-4">
+          <SectionEyebrow label="Research interests" />
+          <h2 className="mt-3 max-w-3xl font-display text-3xl font-bold tracking-tight md:text-4xl">
+            How are IT students in Chitwan using AI?
+          </h2>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground">
+            I’m interested in how students in Bharatpur and Narayangarh use AI to learn programming,
+            how they check the answers they get and which skills they want to develop next.
+          </p>
+          <Link className="mt-6 inline-flex items-center gap-2 font-medium text-primary" href={`mailto:${settings.contact.email}`}>
+            Discuss this research <ArrowRight className="size-4" />
+          </Link>
+        </div>
+      </section>
+
+      {/* About Me Showcase */}
+      {settings.sections.about.visible && (
+        <AboutShowcase
+          eyebrow={settings.about.eyebrow}
+          headingPrefix={settings.about.headingPrefix}
+          headingHighlight={settings.about.headingHighlight}
+          name={settings.hero.name}
+          description={settings.about.description}
+          secondaryParagraph={settings.about.secondaryParagraph}
+          educationNote={settings.about.educationNote}
+          trekkingNote={settings.about.trekkingNote}
+          closingQuote={settings.about.closingQuote}
+          portraitImage={settings.about.portraitUrl}
+          resumeButtonLabel={settings.about.resumeButtonLabel}
+          resumeButtonHref={settings.about.resumeButtonHref}
+          signature={settings.about.signature}
+          skills={skills}
+        />
+      )}
+
+      {/* Trekking Portfolio */}
       {settings.sections.treks.visible && (
         <section id="portfolio" className="py-20 md:py-24 bg-muted/40 border-y border-border/60">
           <div className="container mx-auto max-w-5xl px-4">
@@ -329,7 +347,7 @@ export default function Home() {
         </section>
       )}
 
-      {/* 7. Resume Overview */}
+      {/* Resume Overview */}
       {settings.sections.resume.visible && (
         <section id="resume" className="py-20 md:py-24 bg-background">
           <div className="container mx-auto max-w-5xl px-4">
@@ -432,7 +450,7 @@ export default function Home() {
         </section>
       )}
 
-      {/* 8. Latest Blog & Travel Stories */}
+      {/* Latest Blog & Travel Stories */}
       {settings.sections.stories.visible && (
         <FeaturedPosts
           eyebrow={settings.sections.stories.eyebrow}
@@ -442,7 +460,7 @@ export default function Home() {
         />
       )}
 
-      {/* 9. Contact Section */}
+      {/* Contact Section */}
       {settings.sections.contact.visible && (
         <section id="contact" className="py-20 md:py-24 bg-muted/40 border-t border-border/60">
           <div className="container mx-auto max-w-5xl px-4">
@@ -588,7 +606,7 @@ export default function Home() {
         </section>
       )}
 
-      {/* 10. Quiet Footer */}
+      {/* Quiet Footer */}
       <footer className="bg-[#0a1626] dark:bg-[#060f1a] text-slate-400 border-t border-white/10 py-8">
         <div className="container mx-auto max-w-5xl px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
           <span className="font-display text-sm font-semibold text-white">
