@@ -2,7 +2,6 @@
 
 import Image from "next/image"
 import { ArrowRight, Facebook, Github, Globe, Instagram, Linkedin, Mail, Twitter } from "lucide-react"
-import { ConnectStampBadge } from "./sparkle-accent"
 import type { SocialLinkItem } from "@/lib/cms-defaults"
 
 interface HeroSkill {
@@ -54,7 +53,6 @@ export function HeroSection({
   subtitle,
   quote,
   heroImage,
-  stampText = "LET'S TALK • NEPAL • LET'S TALK • NEPAL • ",
   primaryCtaLabel = "Portfolio",
   primaryCtaHref = "#portfolio",
   secondaryCtaLabel = "Say Hello",
@@ -65,10 +63,8 @@ export function HeroSection({
   treks,
   skills,
 }: HeroSectionProps) {
-  const shortTags =
-    skills.length >= 4
-      ? skills.slice(0, 4).map((s) => s.name.split("&")[0].trim())
-      : ["Trekking", "Leadership", "MBA Strategy", "Route Planning"]
+  const shortTags = skills.filter(s => /leadership|management|marketing/i.test(s.category || ""))
+    .slice(0, 3).map(s => s.name)
 
   const previewTreks =
     treks.length >= 4
@@ -83,8 +79,7 @@ export function HeroSection({
   return (
     <section id="home" className="relative overflow-hidden bg-background pt-6 sm:pt-10 pb-0">
       <div className="container relative z-10 mx-auto max-w-5xl px-4">
-        {/* Top Row: Headline centered cleanly; Stamp Seal pinned to exact max-w-5xl right rail */}
-        <div className="relative mb-4 sm:mb-6">
+        <div className="relative mb-1 sm:mb-2">
           <div className="text-center">
             {badgeText && (
               <div className="flex justify-center mb-4">
@@ -99,15 +94,13 @@ export function HeroSection({
               {greeting} <span className="text-primary">{name}</span>
             </h1>
 
-            <p className="mt-2.5 text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
+            <p className="mt-3 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
               {subtitle}
               {locationTag ? <span className="text-foreground/70"> · {locationTag}</span> : null}
             </p>
           </div>
 
-          <div className="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2">
-            <ConnectStampBadge href={secondaryCtaHref} text={stampText} />
-          </div>
+
         </div>
 
         {/* 3-Column Editorial Stage */}
@@ -206,7 +199,7 @@ export function HeroSection({
               >
                 &ldquo;
               </span>
-              <p className="text-sm text-muted-foreground leading-relaxed">{quote}</p>
+              <p className="text-base text-muted-foreground leading-relaxed">{quote}</p>
             </div>
 
             <div className="flex flex-wrap items-center lg:justify-end gap-2">
