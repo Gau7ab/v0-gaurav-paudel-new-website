@@ -28,7 +28,7 @@ export function Navigation() {
       setIsScrolled(currentScrollY > 16)
 
       if (pathname === "/") {
-        const sections = ["home", "experience", "about", "projects", "portfolio", "resume", "contact"]
+        const sections = ["home", "experience", "projects", "research", "about", "portfolio", "resume", "contact"]
         const scrollPosition = currentScrollY + 140
 
         for (const section of sections) {
@@ -78,6 +78,8 @@ export function Navigation() {
   const navConfig = settings.navbar
   const primaryLinks = navConfig.links.filter((l) => l.group === "primary")
   const moreLinks = navConfig.links.filter((l) => l.group === "more")
+  if (!navConfig.links.some(link => link.href === "/#research"))
+    moreLinks.unshift({ id: "research", label: "Research", href: "/#research", group: "more" })
   const allMobileLinks = [...primaryLinks, ...moreLinks]
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
